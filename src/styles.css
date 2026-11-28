@@ -168,3 +168,6 @@ body.induel #tracker,body.inwave #tracker,body.boss #tracker{visibility:hidden}
 /* rangées qui défilent de côté (réponses du dialogue, onglets du grimoire) : pas de barre blanche ; à la souris, elles passent à la ligne */
 #chips,.tabs{scrollbar-width:none}#chips::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 @media (hover:hover) and (pointer:fine){#chips,.tabs{flex-wrap:wrap;overflow-x:visible}}
+/* écran titre : il défile s'il est trop haut (téléphone couché), et reste centré sinon ; en paysage bas, l'introduction est masquée */
+#start.overlay{place-items:normal;overflow-y:auto}#start .ov{margin:auto}
+@media (orientation:landscape) and (max-height:560px){#start .ov>p{display:none}#start h1{margin-bottom:0}}

@@ -186,6 +186,9 @@ body.induel #tracker,body.inwave #tracker,body.boss #tracker{visibility:hidden}
 /* rangées qui défilent de côté (réponses du dialogue, onglets du grimoire) : pas de barre blanche ; à la souris, elles passent à la ligne */
 #chips,.tabs{scrollbar-width:none}#chips::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 @media (hover:hover) and (pointer:fine){#chips,.tabs{flex-wrap:wrap;overflow-x:visible}}
+/* écran titre : il défile s'il est trop haut (téléphone couché), et reste centré sinon ; en paysage bas, l'introduction est masquée */
+#start.overlay{place-items:normal;overflow-y:auto}#start .ov{margin:auto}
+@media (orientation:landscape) and (max-height:560px){#start .ov>p{display:none}#start h1{margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -6303,7 +6306,9 @@ function batiBuild(gltf){gltf.scene.updateMatrixWorld(true);const TPL={};gltf.sc
  let calls=0;groups.forEach(G=>{const geo=o3Merge(G.parts);G.parts.forEach(g=>g.dispose());const m=G.m;if(m.map&&m.map.encoding!==THREE.LinearEncoding){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true;}m.needsUpdate=true;
   const mesh=new THREE.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.noCull=true;scene.add(mesh);calls++;});
  BATI.ready=true;BATI.stats={pieces:n,maillages:calls};}
-function batiStart(){if(typeof THREE.GLTFLoader!=='function')return;const go=()=>{if(!TER.built){setTimeout(go,400);return;}
+/* chargé à la demande : dès qu'on quitte la vallée (Landes, Grandes Terres), ou en arrière-plan après une minute de jeu */
+const BATI_T0={t:0};
+function batiStart(){if(typeof THREE.GLTFLoader!=='function')return;const go=()=>{if(!TER.built||!started){setTimeout(go,400);return;}if(!BATI_T0.t)BATI_T0.t=performance.now();if(regionOf(player.x)==='vallee'&&performance.now()-BATI_T0.t<60000){setTimeout(go,1000);return;}
   mdlLoad('batiments/batiments.glb').then(g=>batiBuild(g)).catch(e=>console.warn('Bâtiments indisponibles.',e&&e.message||e));};go();}
 setTimeout(batiStart,0);
 /* ================= VRAIES HISTOIRES : les gens des hameaux des Grandes Terres =================
@@ -6417,6 +6422,15 @@ function histTick(dt){HIST_T-=dt;if(HIST_T>0||!started||S.zone!=='monde')return;
 const SAYQ=[];let SAYQ_T=0;
 {const _s=say;say=function(t,type){const f=$('#feed');if(started&&type!=='gm'&&f&&f.children.length>=2){if(SAYQ.length<6&&!SAYQ.some(q=>q[0]===t))SAYQ.push([t,type]);return;}return _s.apply(this,arguments);};
  const _w=world4Tick;world4Tick=function(dt){SAYQ_T-=dt;if(SAYQ.length&&SAYQ_T<=0){const f=$('#feed');if(!f||f.children.length<2){SAYQ_T=0.7;const q=SAYQ.shift();_s(q[0],q[1]);}}return _w.apply(this,arguments);};}
+/* écran titre : une petite barre montre le chargement des personnages et des objets 3D (le jeu se lance quand même avant) */
+(function(){const ov=document.querySelector('#start .ov'),nm=$('#name');if(!ov||!nm)return;const box=document.createElement('div');box.id='charge';
+ box.style.cssText='margin:4px auto 10px;width:min(320px,80%);font-size:12px;color:var(--mute);text-align:center;transition:opacity .8s';
+ box.innerHTML='<div id="charge-t">⏳ Chargement du monde…</div><div style="height:4px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden"><i id="charge-b" style="display:block;height:100%;width:8%;background:var(--gold);transition:width .4s"></i></div>';
+ ov.insertBefore(box,nm);
+ const tick=()=>{const p=(MDL.ready||MDL.failed?1:0)+(typeof O3!=='undefined'&&O3.ready?1:0);$('#charge-b').style.width=Math.max(8,p*50)+'%';
+  if(p>=2){$('#charge-t').textContent='✓ Le monde est prêt';setTimeout(()=>{box.style.opacity=0;},1500);return;}
+  $('#charge-t').textContent='⏳ Chargement du monde… '+(MDL.ready||MDL.failed?'personnages ✓':'personnages')+' · '+(typeof O3!=='undefined'&&O3.ready?'objets ✓':'objets');setTimeout(tick,300);};
+ setTimeout(tick,200);})();
 let PLBACK=false; // joystick tiré en arrière : le joueur recule, face à l’avant (pas de demi-tour)
 let CAMD=8,CAMPS=0.38; // caméra : distance et inclinaison lissées
 /* hauteur du sommet d'un obstacle (absolue), mise en cache */

@@ -187,6 +187,8 @@
   « La vouivre s’éveille » (prépare le combat contre Ignivor). Idées : intérieurs visitables, plus d’histoires par lieu.
 - v57 : finitions : caméra et balai ne traversent plus les toits, habitants devant leur bâtiment, messages par deux,
   début plus doux, annonces de cours seulement dans la vallée, carte des Grandes Terres lisible.
+- v58 : chargement : bâtiments à la demande (−1,5 Mo au démarrage), barre de chargement, écran titre qui défile en paysage.
+  Compression des modèles (quantification) écartée : r128 lit mal les sommets compressés dans nos fusions (getX).
 - À proposer au joueur : en balai, monter tout seul devant une pente au lieu de se poser (utile dans les
   collines et montagnes des Grandes Terres).
 - Course céleste : 11 anneaux entre les Îles du Miroir-Ciel (départ sur la 1re île), record S.craceBest.

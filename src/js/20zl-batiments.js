@@ -79,6 +79,8 @@ function batiBuild(gltf){gltf.scene.updateMatrixWorld(true);const TPL={};gltf.sc
  let calls=0;groups.forEach(G=>{const geo=o3Merge(G.parts);G.parts.forEach(g=>g.dispose());const m=G.m;if(m.map&&m.map.encoding!==THREE.LinearEncoding){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true;}m.needsUpdate=true;
   const mesh=new THREE.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.noCull=true;scene.add(mesh);calls++;});
  BATI.ready=true;BATI.stats={pieces:n,maillages:calls};}
-function batiStart(){if(typeof THREE.GLTFLoader!=='function')return;const go=()=>{if(!TER.built){setTimeout(go,400);return;}
+/* chargé à la demande : dès qu'on quitte la vallée (Landes, Grandes Terres), ou en arrière-plan après une minute de jeu */
+const BATI_T0={t:0};
+function batiStart(){if(typeof THREE.GLTFLoader!=='function')return;const go=()=>{if(!TER.built||!started){setTimeout(go,400);return;}if(!BATI_T0.t)BATI_T0.t=performance.now();if(regionOf(player.x)==='vallee'&&performance.now()-BATI_T0.t<60000){setTimeout(go,1000);return;}
   mdlLoad('batiments/batiments.glb').then(g=>batiBuild(g)).catch(e=>console.warn('Bâtiments indisponibles.',e&&e.message||e));};go();}
 setTimeout(batiStart,0);

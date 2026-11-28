@@ -92,7 +92,7 @@ function histTick(dt){HIST_T-=dt;if(HIST_T>0||!started||S.zone!=='monde')return;
  for(const q of S.quests){const E=HIST_ENN[q.cq],s=curStep(q);if(!E||!s||s.kind!=='kill'||!s.loc)continue;const L=LOCBY[s.loc];if(!L||Math.hypot(player.x-L.x,player.z-L.z)>85)continue;
   const vivants=ENT.filter(e=>e.kind==='creature'&&e.data.hist===q.cq).length,manque=Math.min(3,s.n-s.got)-vivants;
   for(let i=0;i<manque;i++){let x,z,ok=false;for(let t=0;t<12&&!ok;t++){const a=Math.random()*TAU,r=8+Math.random()*18;x=L.x+Math.cos(a)*r;z=L.z+Math.sin(a)*r;ok=gh(x,z)>0.6&&isFree({x,z},1.2)&&Math.hypot(x-player.x,z-player.z)>10;}
-   if(!ok)continue;const e=spawnCreatureAt(x,z,E.nom,E.w,E.l,E.hp);e.data.hist=q.cq;e.data.loc=s.loc;burst(x,gh(x,z)+1.2,z,0x8a3a1a,18,3);}}}
+   if(!ok)continue;const e=spawnCreatureAt(x,z,E.nom,E.w,E.l,E.hp,(E.scale||E.zfix)?{scale:E.scale||1,zfix:E.zfix}:undefined);if(E.elite&&typeof makeElite==='function'){makeElite(e);e.data.name='☠ '+E.nom;}e.data.hist=q.cq;e.data.loc=s.loc;burst(x,gh(x,z)+1.2,z,0x8a3a1a,18,3);}}}
 {const _w=world4Tick;world4Tick=function(dt){histTick(dt);return _w.apply(this,arguments);};}
 /* les auberges (Auberge de l'Aube, Relais des Voyageurs…) : se reposer */
 {const _d=buildDecor;buildDecor=function(){const r=_d.apply(this,arguments);for(const P of BATI_PLANS){if(P.t!=='auberge'||P.x===undefined)continue;

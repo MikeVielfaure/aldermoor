@@ -5,8 +5,8 @@
      pas cacher le milieu de l'écran sur un téléphone couché. Une même phrase n'est pas mise deux fois en attente. */
 {const _n=npcSched;npcSched=function(n){const r=_n.apply(this,arguments);if(r==='salle'||r==='auberge'){const L=LOCBY[n.d.home];if(L&&(L.sky||regionOf(L.x)!=='vallee'))return null;}return r;};}
 const SAYQ=[];let SAYQ_T=0;
-{const _s=say;say=function(t,type){const f=$('#feed');if(started&&type!=='gm'&&f&&f.children.length>=2){if(SAYQ.length<6&&!SAYQ.some(q=>q[0]===t))SAYQ.push([t,type]);return;}return _s.apply(this,arguments);};
- const _w=world4Tick;world4Tick=function(dt){SAYQ_T-=dt;if(SAYQ.length&&SAYQ_T<=0){const f=$('#feed');if(!f||f.children.length<2){SAYQ_T=0.7;const q=SAYQ.shift();_s(q[0],q[1]);}}return _w.apply(this,arguments);};}
+{const _s=say;say=function(t,type){const f=$('#feed');if(started&&type!=='gm'&&f&&f.children.length>=2){if(SAYQ.length<6&&!SAYQ.some(q=>q[0]===t))SAYQ.push([t,type,performance.now()]);return;}return _s.apply(this,arguments);};
+ const _w=world4Tick;world4Tick=function(dt){SAYQ_T-=dt;if(SAYQ.length&&SAYQ_T<=0){const f=$('#feed');if(!f||f.children.length<2){SAYQ_T=0.7;let q=SAYQ.shift();while(q&&performance.now()-q[2]>12000)q=SAYQ.shift(); /* trop vieux : plus d’actualité */if(q)_s(q[0],q[1]);}}return _w.apply(this,arguments);};}
 /* écran titre : une petite barre montre le chargement des personnages et des objets 3D (le jeu se lance quand même avant) */
 (function(){const ov=document.querySelector('#start .ov'),nm=$('#name');if(!ov||!nm)return;const box=document.createElement('div');box.id='charge';
  box.style.cssText='margin:4px auto 10px;width:min(320px,80%);font-size:12px;color:var(--mute);text-align:center;transition:opacity .8s';

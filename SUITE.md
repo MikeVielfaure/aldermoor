@@ -189,6 +189,8 @@
   début plus doux, annonces de cours seulement dans la vallée, carte des Grandes Terres lisible.
 - v58 : chargement : bâtiments à la demande (−1,5 Mo au démarrage), barre de chargement, écran titre qui défile en paysage.
   Compression des modèles (quantification) écartée : r128 lit mal les sommets compressés dans nos fusions (getX).
+- v59 : fil rouge « La Chronique du Sceau » (6 chapitres, de la vallée à Vorgath ; titre de Gardien du Sceau).
+  Idées : un choix final avec Ignivor (karma), des cinématiques simples (caméra + texte), une carte du fil rouge.
 - À proposer au joueur : en balai, monter tout seul devant une pente au lieu de se poser (utile dans les
   collines et montagnes des Grandes Terres).
 - Course céleste : 11 anneaux entre les Îles du Miroir-Ciel (départ sur la 1re île), record S.craceBest.

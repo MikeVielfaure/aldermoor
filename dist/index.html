@@ -1044,7 +1044,7 @@ function doUtil(sp){const el=sp.el,k=pow(el),[dx,dz]=fwd(),c=ELEM[el].c;
   if(!best){say('La lueur tournoie, perplexe : rien à guider dans les environs.','sys');return;}
   const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),basic(0xfff6c8)));g.add(glow(0xfff1a0,1.4,0.9));g.position.y=1.8;
   addEnt('guide',player.x,player.z,g,{target:best,y:1.8},60);say('✨ Une lueur s’élance vers '+(best.kind==='scroll'?'un parchemin':best.kind==='item'?'un objet de quête':'un événement')+' à '+Math.round(bd)+' m. Suis-la !','sys');}
- else if(el==='ombre'){const D=utilDist(9*Math.min(1.5,k));let tx=player.x,tz=player.z;for(let d=D;d>0.5;d-=0.5){const px=player.x+dx*d,pz=player.z+dz*d;if(isFree({x:px,z:pz},0.4)&&(!inLake({x:px,z:pz})||walkable({x:px,z:pz}))&&(px>1500?Math.hypot(px-2000,pz)<165:Math.hypot(px,pz)<92)){tx=px;tz=pz;break;}}
+ else if(el==='ombre'){const D=utilDist(9*Math.min(1.5,k));let tx=player.x,tz=player.z;for(let d=D;d>0.5;d-=0.5){const px=player.x+dx*d,pz=player.z+dz*d;if(isFree({x:px,z:pz},0.4)&&(!inLake({x:px,z:pz})||walkable({x:px,z:pz}))&&(px>4000?terIn(px,pz)&&gh(px,pz)>-1:px>1500?Math.hypot(px-2000,pz)<165:Math.hypot(px,pz)<92)){tx=px;tz=pz;break;}}
   for(let i=0;i<30;i++){PN.emit(player.x+rnd(-.4,.4),player.y+rnd(0,2),player.z+rnd(-.4,.4),rnd(-1,1),rnd(0,1),rnd(-1,1),0x150a24,0.6,1.2,0.8,0,1,0.85);PN.emit(tx+rnd(-.4,.4),player.y+rnd(0,2),tz+rnd(-.4,.4),rnd(-1,1),rnd(0,1),rnd(-1,1),0x2a1048,0.6,0.1,0.6,0,1,0.85);}
   player.x=tx;player.z=tz;stealth=Math.max(stealth,2);}
  else if(el==='arcane'){let best=null,bd=20*Math.min(1.5,k);ENT.forEach(e=>{if((e.kind==='scroll'&&!e.data.hidden)||e.kind==='item'){const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<bd){bd=d;best=e;}}});
@@ -2819,7 +2819,7 @@ function tgCands(el,all){const out=[];
   const RU=S.puz.ruines;if(RU&&!RU.open)GUARD.forEach((g,i)=>{if(!RU.on[i]&&(all||RU.els[i]===el))out.push({kind:'guard',ref:g,pri:0.9});});}
  return out;}
 function autoTarget(el,dx,dz,creaOnly){let best=null,bs=1e9;for(const c of tgCands(el,false)){if(creaOnly&&c.kind!=='crea')continue;const p=tgPos(c);const vx=p.x-player.x,vz=p.z-player.z,d=Math.hypot(vx,vz);
-  if(d<0.6||d>(c.kind==='crea'?(FLY.on?30:24):18))continue;const cs=(vx*dx+vz*dz)/d;if(cs<0.55)continue;if(Math.abs(p.y-(player.y+1.4))>(FLY.on?32:9))continue;const sc=(5+d)*(1+6*(1-cs))*c.pri; /* la direction du regard compte plus que la distance */if(sc<bs){bs=sc;best=Object.assign(p,{ref:c.ref,kind:c.kind});}}return best;}
+  if(d<0.6||d>(c.kind==='crea'?(FLY.on?30:24):18))continue;const cs=(vx*dx+vz*dz)/d;if(cs<0.55)continue;if(Math.abs(p.y-(player.y+1.4))>(FLY.on?32:9))continue;const sc=(8+d*0.5)*(1+14*(1-cs))*c.pri; /* la direction du regard compte bien plus que la distance : un ennemi proche ne l’emporte que s’il est presque en face (≈ 20°) */if(sc<bs){bs=sc;best=Object.assign(p,{ref:c.ref,kind:c.kind});}}return best;}
 function legacyTarget(el,dx,dz){let best=null,bd=18;ENT.forEach(e=>{if(e.kind!=='creature')return;const vx=e.x-player.x,vz=e.z-player.z,d=Math.hypot(vx,vz);if(d<bd&&(vx*dx+vz*dz)/d>0.5){bd=d;best=e;}});
  if(best)return {x:best.x,z:best.z,y:0,legacy:1};if(el==='arcane'){let bd2=14,bp=null;PROPS.forEach(p=>{if(p.dead>0)return;const vx=p.x-player.x,vz=p.z-player.z,d=Math.hypot(vx,vz);if(d<bd2&&(vx*dx+vz*dz)/d>0.6){bd2=d;bp=p;}});if(bp)return {x:bp.x,z:bp.z,y:0,legacy:1};}return null;}
 function castTarget(el,dx,dz,util){if(AIMO.legacy)return util?null:legacyTarget(el,dx,dz);

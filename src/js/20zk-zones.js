@@ -20,7 +20,8 @@ function zoneDe(x,z){const near=(T)=>{for(const [id,r,n] of T){const L=LOCBY[id]
 /* les créatures hostiles prennent la force de leur zone */
 {const _s=spawnCreatureAt;spawnCreatureAt=function(x,z,name,weak,look,hp,extra){const e=_s.apply(this,arguments);const D=e&&e.data;
   if(D&&S.zone==='monde'&&!D.calme&&!D.pet&&!D.duel&&!D.boss&&!D.dragon&&!D.wave&&!D.zfix){const Z=zoneDe(x,z);if(Z&&Z.niv>=4){const k=Z.niv-3;
-   D.zniv=Z.niv;D.hp=Math.round(D.hp*(1+k*0.11));D.bite=Math.round((D.bite||(x>1500?8:5))*(1+k*0.08));D.shotDmg=Math.round((D.shotDmg||(x>1500?9:6))*(1+k*0.08));}}
+   D.zniv=Z.niv;D.hp=Math.round(D.hp*(1+k*0.11));D.bite=Math.round((D.bite||(x>1500?8:5))*(1+k*0.08));D.shotDmg=Math.round((D.shotDmg||(x>1500?9:6))*(1+k*0.08));}
+   else if(Z&&Z.niv<4&&lvl()<5){D.bite=Math.round((D.bite||5)*0.55);D.shotDmg=Math.round((D.shotDmg||6)*0.6);} /* les débuts dans la vallée sont plus doux */}
   return e;};}
 {const _k=killCreature;killCreature=function(e){const D=e&&e.data,z=D&&ENT.includes(e)&&D.zniv;const r=_k.apply(this,arguments);if(z){gainXP(Math.round(z*1.5));gainOr(Math.round(z*0.8),1);}return r;};}
 /* entrer dans une zone : son nom et son niveau ; avertissement si elle dépasse nettement le tien */

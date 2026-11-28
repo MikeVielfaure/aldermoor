@@ -60,4 +60,4 @@ function castQuatre(sp){['nature','feu','glace','eau'].forEach((el,i)=>setTimeou
 {const _z=doZone;doZone=function(sp){if(sp&&sp.special==='quatre')return castQuatre(sp);return _z.apply(this,arguments);};}
 SP_IC.quatre='🌈';
 /* une fois, au début d'une partie : on signale que les professeurs donnent des cours */
-{const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);const st=acadState();if(!st.hint){st.hint=1;setTimeout(()=>say('🎓 Les professeurs de l’<b>Académie des Éléments primaires</b> donnent des cours : parle-leur pour apprendre leurs sorts.','gm'),9000);}return r;};}
+{const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);const st=acadState();if(!st.hint&&!/[?&]test/.test(location.search)){setTimeout(()=>{if(regionOf(player.x)!=='vallee'||S.zone!=='monde')return;st.hint=1;say('🎓 Les professeurs de l’<b>Académie des Éléments primaires</b> donnent des cours : parle-leur pour apprendre leurs sorts.','gm');},9000);}return r;};}

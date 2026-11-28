@@ -185,6 +185,8 @@
 - v55 : Côte des Coquillages (maisons de pêcheurs, phare) et Ruines d’Haldaran (vraies ruines) ; histoires de Nérée et du roi Haldaran.
 - v56 : avant-poste du Campement des Voyageurs (Landes : Relais des Voyageurs, maison, tour) ; histoire de Rosalind
   « La vouivre s’éveille » (prépare le combat contre Ignivor). Idées : intérieurs visitables, plus d’histoires par lieu.
+- v57 : finitions : caméra et balai ne traversent plus les toits, habitants devant leur bâtiment, messages par deux,
+  début plus doux, annonces de cours seulement dans la vallée, carte des Grandes Terres lisible.
 - À proposer au joueur : en balai, monter tout seul devant une pente au lieu de se poser (utile dans les
   collines et montagnes des Grandes Terres).
 - Course céleste : 11 anneaux entre les Îles du Miroir-Ciel (départ sur la 1re île), record S.craceBest.

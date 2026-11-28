@@ -7,7 +7,7 @@
    dissipent. Académie : ombre (Pr. Noctis Valombre), arcane / télékinésie (Pr. Aurèle Flottebois), directrice Dame
    Morgane Sombrelune ; sort inédit « Main du Néant ». */
 const SOMB={u:-215,v:345,R:150,clair:24,t:0,sentier:0,pierre:null,built:false,k:0};
-{const L={id:'terres_sombrite',n:'Académie de la Sombrité',u:SOMB.u,v:SOMB.v,r:20,flat:0.5,st:null};L.base=Math.max(3,terH0(L.u,L.v,true));TER_LIEUX.push(L);
+{const L={id:'terres_sombrite',n:'Académie de la Sombrité',u:SOMB.u,v:SOMB.v,r:20,flat:0.5,st:null,dy:19};L.base=Math.max(3,terH0(L.u,L.v,true));TER_LIEUX.push(L);
  const x=TER.c.x+L.u,z=TER.c.z+L.v,o={id:L.id,name:L.n,x,z,r:L.r,spot:{x:x+3,z:z+5},hidden:true,region:'terres'};LOCS.push(o);LOCBY[L.id]=o;LOC_STYLE[L.id]=null;SOMB.x=x;SOMB.z=z;}
 /* le manoir : pierre sombre, toits violets, fenêtres qui luisent, deux flèches, des menhirs qui veillent */
 function buildSombrite(){const C=SOMB,gy=terH(C.x,C.z),pierre=mat(0x3d3846,{flatShading:true,roughness:0.95}),toit=mat(0x3a2456,{flatShading:true}),

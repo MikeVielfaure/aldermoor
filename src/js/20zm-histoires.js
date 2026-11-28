@@ -23,6 +23,8 @@
   look:{skin:0xe8c0a0,hair:0xb85a2a,style:'pony',hat:0x5a4a2a,robe:0x6a7a3a,trim:0xd8b870,h:1.0},
   lines:['De la tour, je vois tout : le lac, les îles… et la fumée du Nid de la Vouivre.','Ignivor dort mal, ces temps-ci. Ses diablotins brûlent les prairies.','Le Relais des Voyageurs t’offre un lit. Moi, je t’offre des ennuis.']}
 ].forEach(p=>{if(NPCS.some(n=>n.id===p.id))return;NPCS.push({id:p.id,name:p.name,role:p.role,home:p.home,els:[],cl:[],look:p.look});NPCBY[p.id]=NPCS[NPCS.length-1];MDL_PERSO[p.id]=p.mdl;LINES[p.id]=p.lines.slice();});
+/* chacun vit devant son bâtiment (lieux b_… créés par 20zl), s’il existe */
+[['maelle','b_halte_auberge'],['borin','b_halte_forge'],['gregor','b_mines_forge'],['neree','b_cote_phare'],['rosalind','b_camp_tour']].forEach(([n,l])=>{if(NPCBY[n]&&LOCBY[l])NPCBY[n].home=l;});
 WANDS.brisefer={n:'Baguette de Brisefer',p:0,d:'Forgée par Borin dans le minerai d’étoile : +12 % à tous tes sorts, +5 % de coups critiques.',tip:0xffb070,all:0.12,crit:0.05,unique:true};
 const HISTOIRES=[
  {id:'hist-caravanes',titre:'Les caravanes perdues',donneur:'maelle',actif:true,

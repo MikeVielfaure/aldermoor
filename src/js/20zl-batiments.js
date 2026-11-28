@@ -25,13 +25,17 @@ const BATI_PLANS=[
  {id:'cote_m1',lieu:'terres_cote',dx:-12,dz:4,ry:Math.PI/2,t:'maison'},{id:'cote_m2',lieu:'terres_cote',dx:-11,dz:-9,ry:Math.PI/2,t:'maison2'},
  {id:'cote_phare',lieu:'terres_cote',dx:9,dz:-6,ry:0,t:'phare',nom:'Phare des Coquillages'},
  {id:'hald_r1',lieu:'terres_ruines',dx:-8,dz:-5,ry:0,t:'ruine'},{id:'hald_r2',lieu:'terres_ruines',dx:9,dz:2,ry:Math.PI/2,t:'ruine2'},{id:'hald_r3',lieu:'terres_ruines',dx:1,dz:13,ry:Math.PI,t:'ruine'},
- {id:'camp_auberge',lieu:'landes_camp',dx:-19,dz:6,ry:Math.PI/2,t:'auberge',nom:'Relais des Voyageurs'},{id:'camp_m1',lieu:'landes_camp',dx:4,dz:-20,ry:0,t:'maison2'},{id:'camp_tour',lieu:'landes_camp',dx:17,dz:15,ry:Math.PI,t:'tour'}];
+ {id:'camp_auberge',lieu:'landes_camp',dx:-19,dz:6,ry:Math.PI/2,t:'auberge',nom:'Relais des Voyageurs'},{id:'camp_m1',lieu:'landes_camp',dx:4,dz:-20,ry:0,t:'maison2'},{id:'camp_tour',lieu:'landes_camp',dx:17,dz:15,ry:Math.PI,t:'tour',nom:'Tour de guet du campement'}];
 const BATI={ready:false,stats:null};
+/* hauteur des toits au-dessus des murs (la caméra et le balai ne traversent plus les toits) */
+const BATI_TOIT_H={Roof_RoundTiles_4x4:3.7,Roof_RoundTiles_4x6:3.9,Roof_RoundTiles_6x6:4.6,Roof_RoundTiles_6x8:4.9,Roof_RoundTiles_8x8:6,Roof_Tower_RoundTiles:6.8};
 /* les hameaux ont besoin de place : la Halte et les Mines sont aplanies sur 24 m (au lieu de 13 et 16) */
 TER_LIEUX.forEach(L=>{if(L.id==='terres_halte'||L.id==='terres_mines'||L.id==='terres_ruines')L.r=Math.max(L.r,24);if(L.id==='terres_cote'){L.flat=0.3;L.r=Math.max(L.r,22);L.base=Math.max(L.base,2.5);}});
 /* place réservée dès le chargement (avant les Grandes Terres) : position, taille, collision, pas d'arbres */
 function batiBox(P){const T=BATI_TYPES[P.t],W=T.w*2,D=T.d*2,q=Math.round(P.ry/(Math.PI/2))&1;return {hw:(q?D:W)/2+0.2,hd:(q?W:D)/2+0.2,W,D};}
-BATI_PLANS.forEach(P=>{const L=LOCBY[P.lieu];if(!L)return;P.x=L.x+P.dx;P.z=L.z+P.dz;const B=batiBox(P);P.hw=B.hw;P.hd=B.hd;if(P.x>4000)TER.block.push({x:P.x,z:P.z,r:Math.hypot(B.hw,B.hd)+1.5});});
+BATI_PLANS.forEach(P=>{const L=LOCBY[P.lieu];if(!L)return;P.x=L.x+P.dx;P.z=L.z+P.dz;const B=batiBox(P);P.hw=B.hw;P.hd=B.hd;if(P.x>4000)TER.block.push({x:P.x,z:P.z,r:Math.hypot(B.hw,B.hd)+1.5});
+ /* un petit lieu devant la porte des bâtiments qui ont un nom : les habitants y vivent, et son nom s'affiche quand on y est */
+ if(P.nom){const T=BATI_TYPES[P.t],d=T.d+1.8,x=P.x+Math.sin(P.ry)*d,z=P.z+Math.cos(P.ry)*d,o={id:'b_'+P.id,name:P.nom,x,z,r:4,spot:{x:x+Math.sin(P.ry)*1.2,z:z+Math.cos(P.ry)*1.2},hidden:true,region:regionOf(x)};LOCS.push(o);LOCBY[o.id]=o;LOC_STYLE[o.id]=null;}});
 /* les pièces d'un bâtiment, dans son repère (centre au sol, façade vers +z) : [nom, x, y, z, rotation] */
 function batiPieces(T){const out=[],W=T.w*2,D=T.d*2,H=3.12;
  const brick=f=>T.mur==='brick'&&(f===0||T.pierre);
@@ -70,7 +74,7 @@ function batiBuild(gltf){gltf.scene.updateMatrixWorld(true);const TPL={};gltf.sc
   for(const [nm,x,y,z,r,genre,etage] of batiPieces(T)){const t=TPL[nm];if(!t)continue;n++;
    if(T.ruine&&genre==='mur'&&etage===0){const wx=P.x+x*cr+z*sr,wz=P.z-x*sr+z*cr,along=Math.abs(Math.cos(r+P.ry))>0.5;COLS.push({x:wx,z:wz,hw:along?1.05:0.32,hd:along?0.32:1.05,h:y0+3.12,bati:P.id});}Mp.compose(V.set(x,y,z),Q.setFromAxisAngle(UPV,r),ONE).premultiply(Mb);
    t.traverse(o=>{if(!o.isMesh)return;const m=o.material,k=m.uuid+'|'+P.lieu;let G=groups.get(k);if(!G)groups.set(k,G={m,parts:[]});const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(Mp,o.matrixWorld));G.parts.push(g);});}
-  if(!T.ruine)COLS.push({x:P.x,z:P.z,hw:B.hw,hd:B.hd,h:y0+T.f*3.12,bati:P.id});
+  if(!T.ruine)COLS.push({x:P.x,z:P.z,hw:B.hw,hd:B.hd,h:y0+T.f*3.12+(BATI_TOIT_H[T.toit]||0),bati:P.id});
   if(T.phare){const gl=glow(0xffe8a0,7,0.7);gl.position.set(P.x,y0+T.f*3.12+3.2,P.z);gl.userData.noCull=true;scene.add(gl);BATI.phare=gl;}}
  let calls=0;groups.forEach(G=>{const geo=o3Merge(G.parts);G.parts.forEach(g=>g.dispose());const m=G.m;if(m.map&&m.map.encoding!==THREE.LinearEncoding){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true;}m.needsUpdate=true;
   const mesh=new THREE.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.noCull=true;scene.add(mesh);calls++;});

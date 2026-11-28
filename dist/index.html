@@ -3749,10 +3749,10 @@ function interact(){if(!focus)return;
 function planCourses(){const profs=PROFS.slice().sort(()=>Math.random()-0.5).slice(0,3);const hours=[9*60,14*60,18*60+30];
  S.courses=profs.map((p,i)=>({h:hours[i],dur:90,prof:p.id,loc:pick(p.cl),el:pick(p.els),att:0,state:'pending',ann:false}));}
 function updCourses(dtMin){for(const c of S.courses){
- if(c.state==='pending'){if(!c.ann&&S.time>=c.h-30){c.ann=true;say('🔔 Dans 30 min : cours '+deEl(c.el)+' avec '+esc(NPCBY[c.prof].name)+' — '+esc(LOCBY[c.loc].name),'sys');}
-  if(S.time>=c.h){c.state='live';say('🔔 Le cours de '+esc(NPCBY[c.prof].name)+' commence à '+esc(LOCBY[c.loc].name)+' !','gm');}}
+ if(c.state==='pending'){if(!c.ann&&S.time>=c.h-30){c.ann=true;if(regionOf(player.x)==='vallee')say('🔔 Dans 30 min : cours '+deEl(c.el)+' avec '+esc(NPCBY[c.prof].name)+' — '+esc(LOCBY[c.loc].name),'sys');}
+  if(S.time>=c.h){c.state='live';if(regionOf(player.x)==='vallee')say('🔔 Le cours de '+esc(NPCBY[c.prof].name)+' commence à '+esc(LOCBY[c.loc].name)+' !','gm');}}
  else if(c.state==='live'){if(inLoc(c.loc,2)){c.att+=dtMin;if(c.att>=45){c.state='done';finishCourse(c);}}
-  if(S.time>=c.h+c.dur&&c.state==='live'){c.state='missed';say('Le cours de '+esc(NPCBY[c.prof].name)+' est terminé.','sys');}}
+  if(S.time>=c.h+c.dur&&c.state==='live'){c.state='missed';if(regionOf(player.x)==='vallee')say('Le cours de '+esc(NPCBY[c.prof].name)+' est terminé.','sys');}}
 }}
 async function finishCourse(c){gainXP(20);chron('Cours suivi : '+ELEM[c.el].n+' avec '+NPCBY[c.prof].name);
  const res=(aiUsed&&aiState==='on')?await callGM('course',c):fallbackGM('course',c);
@@ -5709,7 +5709,7 @@ function terMapImg(){if(TER.img)return TER.img;const n=200,cv=document.createEle
  g.putImageData(im,0,0);TER.img=cv;return cv;}
 {const _d=drawMap;drawMap=function(){if(!inTerres()||S.zone!=='monde')return _d.apply(this,arguments);$('#map h3').textContent='Grandes Terres';const cv=$('#map-c'),W=mapSize();cv.width=W*2;cv.height=W*2;cv.style.width=cv.style.height=W+'px';const g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);
  g.imageSmoothingEnabled=true;g.drawImage(terMapImg(),0,0,W,W);const k=W/(2*TER.H),P=(x,z)=>[(x-TER.c.x+TER.H)*k,(z-TER.c.z+TER.H)*k];
- g.font='600 11px Inter,sans-serif';g.textAlign='center';TER_LIEUX.forEach(L=>{const o=LOCBY[L.id],[a,b]=P(o.x,o.z);g.fillStyle='#f3cf7a';g.beginPath();g.arc(a,b,3.5,0,TAU);g.fill();g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;const tw=g.measureText(L.n).width/2+3,ax=clamp(a,tw,W-tw);g.strokeText(L.n,ax,b-7);g.fillText(L.n,ax,b-7);});
+ g.font='600 11px Inter,sans-serif';g.textAlign='center';TER_LIEUX.forEach(L=>{const o=LOCBY[L.id],[a,b]=P(o.x,o.z);g.fillStyle='#f3cf7a';g.beginPath();g.arc(a,b,3.5,0,TAU);g.fill();g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;const tw=g.measureText(L.n).width/2+3,ax=clamp(a,tw,W-tw);g.strokeText(L.n,ax,b-7+(L.dy||0));g.fillText(L.n,ax,b-7+(L.dy||0));});
  const [px,pz]=P(player.x,player.z);g.save();g.translate(px,pz);g.rotate(-player.ry+Math.PI);g.fillStyle='#ff7ae0';g.beginPath();g.moveTo(0,-8);g.lineTo(5,6);g.lineTo(-5,6);g.closePath();g.fill();g.restore();
  $('#map-s').innerHTML='Tu es dans les <b>Grandes Terres</b>. Retour : les portails de la Halte de l’Aube, au centre.';cv.onclick=null;};}
 /* le MJ connaît la région */
@@ -5905,7 +5905,7 @@ function castQuatre(sp){['nature','feu','glace','eau'].forEach((el,i)=>setTimeou
 {const _z=doZone;doZone=function(sp){if(sp&&sp.special==='quatre')return castQuatre(sp);return _z.apply(this,arguments);};}
 SP_IC.quatre='🌈';
 /* une fois, au début d'une partie : on signale que les professeurs donnent des cours */
-{const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);const st=acadState();if(!st.hint){st.hint=1;setTimeout(()=>say('🎓 Les professeurs de l’<b>Académie des Éléments primaires</b> donnent des cours : parle-leur pour apprendre leurs sorts.','gm'),9000);}return r;};}
+{const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);const st=acadState();if(!st.hint&&!/[?&]test/.test(location.search)){setTimeout(()=>{if(regionOf(player.x)!=='vallee'||S.zone!=='monde')return;st.hint=1;say('🎓 Les professeurs de l’<b>Académie des Éléments primaires</b> donnent des cours : parle-leur pour apprendre leurs sorts.','gm');},9000);}return r;};}
 /* ================= L'ACADÉMIE DES CIEUX : la Citadelle des Nuées =================
    Une grande île flotte au-dessus du nord-ouest de la vallée (CIEUX), visible depuis la Grande Cour. Dessus : la Rotonde
    des Vents (colonnes et coupole), la Tour des Nuées (phare) et un quai. On y monte : en balai ; par le courant ascendant
@@ -6017,7 +6017,7 @@ SP_IC.ailes='🕊️';
    dissipent. Académie : ombre (Pr. Noctis Valombre), arcane / télékinésie (Pr. Aurèle Flottebois), directrice Dame
    Morgane Sombrelune ; sort inédit « Main du Néant ». */
 const SOMB={u:-215,v:345,R:150,clair:24,t:0,sentier:0,pierre:null,built:false,k:0};
-{const L={id:'terres_sombrite',n:'Académie de la Sombrité',u:SOMB.u,v:SOMB.v,r:20,flat:0.5,st:null};L.base=Math.max(3,terH0(L.u,L.v,true));TER_LIEUX.push(L);
+{const L={id:'terres_sombrite',n:'Académie de la Sombrité',u:SOMB.u,v:SOMB.v,r:20,flat:0.5,st:null,dy:19};L.base=Math.max(3,terH0(L.u,L.v,true));TER_LIEUX.push(L);
  const x=TER.c.x+L.u,z=TER.c.z+L.v,o={id:L.id,name:L.n,x,z,r:L.r,spot:{x:x+3,z:z+5},hidden:true,region:'terres'};LOCS.push(o);LOCBY[L.id]=o;LOC_STYLE[L.id]=null;SOMB.x=x;SOMB.z=z;}
 /* le manoir : pierre sombre, toits violets, fenêtres qui luisent, deux flèches, des menhirs qui veillent */
 function buildSombrite(){const C=SOMB,gy=terH(C.x,C.z),pierre=mat(0x3d3846,{flatShading:true,roughness:0.95}),toit=mat(0x3a2456,{flatShading:true}),
@@ -6210,7 +6210,8 @@ function zoneDe(x,z){const near=(T)=>{for(const [id,r,n] of T){const L=LOCBY[id]
 /* les créatures hostiles prennent la force de leur zone */
 {const _s=spawnCreatureAt;spawnCreatureAt=function(x,z,name,weak,look,hp,extra){const e=_s.apply(this,arguments);const D=e&&e.data;
   if(D&&S.zone==='monde'&&!D.calme&&!D.pet&&!D.duel&&!D.boss&&!D.dragon&&!D.wave&&!D.zfix){const Z=zoneDe(x,z);if(Z&&Z.niv>=4){const k=Z.niv-3;
-   D.zniv=Z.niv;D.hp=Math.round(D.hp*(1+k*0.11));D.bite=Math.round((D.bite||(x>1500?8:5))*(1+k*0.08));D.shotDmg=Math.round((D.shotDmg||(x>1500?9:6))*(1+k*0.08));}}
+   D.zniv=Z.niv;D.hp=Math.round(D.hp*(1+k*0.11));D.bite=Math.round((D.bite||(x>1500?8:5))*(1+k*0.08));D.shotDmg=Math.round((D.shotDmg||(x>1500?9:6))*(1+k*0.08));}
+   else if(Z&&Z.niv<4&&lvl()<5){D.bite=Math.round((D.bite||5)*0.55);D.shotDmg=Math.round((D.shotDmg||6)*0.6);} /* les débuts dans la vallée sont plus doux */}
   return e;};}
 {const _k=killCreature;killCreature=function(e){const D=e&&e.data,z=D&&ENT.includes(e)&&D.zniv;const r=_k.apply(this,arguments);if(z){gainXP(Math.round(z*1.5));gainOr(Math.round(z*0.8),1);}return r;};}
 /* entrer dans une zone : son nom et son niveau ; avertissement si elle dépasse nettement le tien */
@@ -6248,13 +6249,17 @@ const BATI_PLANS=[
  {id:'cote_m1',lieu:'terres_cote',dx:-12,dz:4,ry:Math.PI/2,t:'maison'},{id:'cote_m2',lieu:'terres_cote',dx:-11,dz:-9,ry:Math.PI/2,t:'maison2'},
  {id:'cote_phare',lieu:'terres_cote',dx:9,dz:-6,ry:0,t:'phare',nom:'Phare des Coquillages'},
  {id:'hald_r1',lieu:'terres_ruines',dx:-8,dz:-5,ry:0,t:'ruine'},{id:'hald_r2',lieu:'terres_ruines',dx:9,dz:2,ry:Math.PI/2,t:'ruine2'},{id:'hald_r3',lieu:'terres_ruines',dx:1,dz:13,ry:Math.PI,t:'ruine'},
- {id:'camp_auberge',lieu:'landes_camp',dx:-19,dz:6,ry:Math.PI/2,t:'auberge',nom:'Relais des Voyageurs'},{id:'camp_m1',lieu:'landes_camp',dx:4,dz:-20,ry:0,t:'maison2'},{id:'camp_tour',lieu:'landes_camp',dx:17,dz:15,ry:Math.PI,t:'tour'}];
+ {id:'camp_auberge',lieu:'landes_camp',dx:-19,dz:6,ry:Math.PI/2,t:'auberge',nom:'Relais des Voyageurs'},{id:'camp_m1',lieu:'landes_camp',dx:4,dz:-20,ry:0,t:'maison2'},{id:'camp_tour',lieu:'landes_camp',dx:17,dz:15,ry:Math.PI,t:'tour',nom:'Tour de guet du campement'}];
 const BATI={ready:false,stats:null};
+/* hauteur des toits au-dessus des murs (la caméra et le balai ne traversent plus les toits) */
+const BATI_TOIT_H={Roof_RoundTiles_4x4:3.7,Roof_RoundTiles_4x6:3.9,Roof_RoundTiles_6x6:4.6,Roof_RoundTiles_6x8:4.9,Roof_RoundTiles_8x8:6,Roof_Tower_RoundTiles:6.8};
 /* les hameaux ont besoin de place : la Halte et les Mines sont aplanies sur 24 m (au lieu de 13 et 16) */
 TER_LIEUX.forEach(L=>{if(L.id==='terres_halte'||L.id==='terres_mines'||L.id==='terres_ruines')L.r=Math.max(L.r,24);if(L.id==='terres_cote'){L.flat=0.3;L.r=Math.max(L.r,22);L.base=Math.max(L.base,2.5);}});
 /* place réservée dès le chargement (avant les Grandes Terres) : position, taille, collision, pas d'arbres */
 function batiBox(P){const T=BATI_TYPES[P.t],W=T.w*2,D=T.d*2,q=Math.round(P.ry/(Math.PI/2))&1;return {hw:(q?D:W)/2+0.2,hd:(q?W:D)/2+0.2,W,D};}
-BATI_PLANS.forEach(P=>{const L=LOCBY[P.lieu];if(!L)return;P.x=L.x+P.dx;P.z=L.z+P.dz;const B=batiBox(P);P.hw=B.hw;P.hd=B.hd;if(P.x>4000)TER.block.push({x:P.x,z:P.z,r:Math.hypot(B.hw,B.hd)+1.5});});
+BATI_PLANS.forEach(P=>{const L=LOCBY[P.lieu];if(!L)return;P.x=L.x+P.dx;P.z=L.z+P.dz;const B=batiBox(P);P.hw=B.hw;P.hd=B.hd;if(P.x>4000)TER.block.push({x:P.x,z:P.z,r:Math.hypot(B.hw,B.hd)+1.5});
+ /* un petit lieu devant la porte des bâtiments qui ont un nom : les habitants y vivent, et son nom s'affiche quand on y est */
+ if(P.nom){const T=BATI_TYPES[P.t],d=T.d+1.8,x=P.x+Math.sin(P.ry)*d,z=P.z+Math.cos(P.ry)*d,o={id:'b_'+P.id,name:P.nom,x,z,r:4,spot:{x:x+Math.sin(P.ry)*1.2,z:z+Math.cos(P.ry)*1.2},hidden:true,region:regionOf(x)};LOCS.push(o);LOCBY[o.id]=o;LOC_STYLE[o.id]=null;}});
 /* les pièces d'un bâtiment, dans son repère (centre au sol, façade vers +z) : [nom, x, y, z, rotation] */
 function batiPieces(T){const out=[],W=T.w*2,D=T.d*2,H=3.12;
  const brick=f=>T.mur==='brick'&&(f===0||T.pierre);
@@ -6293,7 +6298,7 @@ function batiBuild(gltf){gltf.scene.updateMatrixWorld(true);const TPL={};gltf.sc
   for(const [nm,x,y,z,r,genre,etage] of batiPieces(T)){const t=TPL[nm];if(!t)continue;n++;
    if(T.ruine&&genre==='mur'&&etage===0){const wx=P.x+x*cr+z*sr,wz=P.z-x*sr+z*cr,along=Math.abs(Math.cos(r+P.ry))>0.5;COLS.push({x:wx,z:wz,hw:along?1.05:0.32,hd:along?0.32:1.05,h:y0+3.12,bati:P.id});}Mp.compose(V.set(x,y,z),Q.setFromAxisAngle(UPV,r),ONE).premultiply(Mb);
    t.traverse(o=>{if(!o.isMesh)return;const m=o.material,k=m.uuid+'|'+P.lieu;let G=groups.get(k);if(!G)groups.set(k,G={m,parts:[]});const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(Mp,o.matrixWorld));G.parts.push(g);});}
-  if(!T.ruine)COLS.push({x:P.x,z:P.z,hw:B.hw,hd:B.hd,h:y0+T.f*3.12,bati:P.id});
+  if(!T.ruine)COLS.push({x:P.x,z:P.z,hw:B.hw,hd:B.hd,h:y0+T.f*3.12+(BATI_TOIT_H[T.toit]||0),bati:P.id});
   if(T.phare){const gl=glow(0xffe8a0,7,0.7);gl.position.set(P.x,y0+T.f*3.12+3.2,P.z);gl.userData.noCull=true;scene.add(gl);BATI.phare=gl;}}
  let calls=0;groups.forEach(G=>{const geo=o3Merge(G.parts);G.parts.forEach(g=>g.dispose());const m=G.m;if(m.map&&m.map.encoding!==THREE.LinearEncoding){m.map.encoding=THREE.LinearEncoding;m.map.needsUpdate=true;}m.needsUpdate=true;
   const mesh=new THREE.Mesh(geo,m);mesh.castShadow=true;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.userData.noCull=true;scene.add(mesh);calls++;});
@@ -6326,6 +6331,8 @@ setTimeout(batiStart,0);
   look:{skin:0xe8c0a0,hair:0xb85a2a,style:'pony',hat:0x5a4a2a,robe:0x6a7a3a,trim:0xd8b870,h:1.0},
   lines:['De la tour, je vois tout : le lac, les îles… et la fumée du Nid de la Vouivre.','Ignivor dort mal, ces temps-ci. Ses diablotins brûlent les prairies.','Le Relais des Voyageurs t’offre un lit. Moi, je t’offre des ennuis.']}
 ].forEach(p=>{if(NPCS.some(n=>n.id===p.id))return;NPCS.push({id:p.id,name:p.name,role:p.role,home:p.home,els:[],cl:[],look:p.look});NPCBY[p.id]=NPCS[NPCS.length-1];MDL_PERSO[p.id]=p.mdl;LINES[p.id]=p.lines.slice();});
+/* chacun vit devant son bâtiment (lieux b_… créés par 20zl), s’il existe */
+[['maelle','b_halte_auberge'],['borin','b_halte_forge'],['gregor','b_mines_forge'],['neree','b_cote_phare'],['rosalind','b_camp_tour']].forEach(([n,l])=>{if(NPCBY[n]&&LOCBY[l])NPCBY[n].home=l;});
 WANDS.brisefer={n:'Baguette de Brisefer',p:0,d:'Forgée par Borin dans le minerai d’étoile : +12 % à tous tes sorts, +5 % de coups critiques.',tip:0xffb070,all:0.12,crit:0.05,unique:true};
 const HISTOIRES=[
  {id:'hist-caravanes',titre:'Les caravanes perdues',donneur:'maelle',actif:true,
@@ -6401,6 +6408,15 @@ function histTick(dt){HIST_T-=dt;if(HIST_T>0||!started||S.zone!=='monde')return;
   station({x,z,reach:2.6,hint:()=>'🍺 '+nom+' : repas et lit (10 💰)',act:()=>{if((S.or||0)<10){say('🍺 « Dix pièces le repas et le lit. »','sys');return;}
    S.or-=10;fade(()=>{S.time=Math.min(S.time+60,23*60+50);if(typeof VIE!=='undefined')VIE.hp=VIE.max;mana=manaMax();say('🍺 Une soupe chaude, un vrai lit… Tu repars <b>en pleine forme</b>.','gm');save();});}});}
   return r;};}
+/* ================= FINITIONS =================
+   - Les habitants qui vivent loin de la vallée (Grandes Terres, Landes, Citadelle des Nuées) ne vont plus déjeuner
+     dans la Grande Salle ni boire à l'auberge du village (enrobage de npcSched).
+   - Messages : au plus deux bulles à la fois (hors messages du MJ) ; les autres attendent leur tour (SAYQ), pour ne
+     pas cacher le milieu de l'écran sur un téléphone couché. Une même phrase n'est pas mise deux fois en attente. */
+{const _n=npcSched;npcSched=function(n){const r=_n.apply(this,arguments);if(r==='salle'||r==='auberge'){const L=LOCBY[n.d.home];if(L&&(L.sky||regionOf(L.x)!=='vallee'))return null;}return r;};}
+const SAYQ=[];let SAYQ_T=0;
+{const _s=say;say=function(t,type){const f=$('#feed');if(started&&type!=='gm'&&f&&f.children.length>=2){if(SAYQ.length<6&&!SAYQ.some(q=>q[0]===t))SAYQ.push([t,type]);return;}return _s.apply(this,arguments);};
+ const _w=world4Tick;world4Tick=function(dt){SAYQ_T-=dt;if(SAYQ.length&&SAYQ_T<=0){const f=$('#feed');if(!f||f.children.length<2){SAYQ_T=0.7;const q=SAYQ.shift();_s(q[0],q[1]);}}return _w.apply(this,arguments);};}
 let PLBACK=false; // joystick tiré en arrière : le joueur recule, face à l’avant (pas de demi-tour)
 let CAMD=8,CAMPS=0.38; // caméra : distance et inclinaison lissées
 /* hauteur du sommet d'un obstacle (absolue), mise en cache */

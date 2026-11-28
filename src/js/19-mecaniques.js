@@ -56,10 +56,10 @@ function interact(){if(!focus)return;
 function planCourses(){const profs=PROFS.slice().sort(()=>Math.random()-0.5).slice(0,3);const hours=[9*60,14*60,18*60+30];
  S.courses=profs.map((p,i)=>({h:hours[i],dur:90,prof:p.id,loc:pick(p.cl),el:pick(p.els),att:0,state:'pending',ann:false}));}
 function updCourses(dtMin){for(const c of S.courses){
- if(c.state==='pending'){if(!c.ann&&S.time>=c.h-30){c.ann=true;say('🔔 Dans 30 min : cours '+deEl(c.el)+' avec '+esc(NPCBY[c.prof].name)+' — '+esc(LOCBY[c.loc].name),'sys');}
-  if(S.time>=c.h){c.state='live';say('🔔 Le cours de '+esc(NPCBY[c.prof].name)+' commence à '+esc(LOCBY[c.loc].name)+' !','gm');}}
+ if(c.state==='pending'){if(!c.ann&&S.time>=c.h-30){c.ann=true;if(regionOf(player.x)==='vallee')say('🔔 Dans 30 min : cours '+deEl(c.el)+' avec '+esc(NPCBY[c.prof].name)+' — '+esc(LOCBY[c.loc].name),'sys');}
+  if(S.time>=c.h){c.state='live';if(regionOf(player.x)==='vallee')say('🔔 Le cours de '+esc(NPCBY[c.prof].name)+' commence à '+esc(LOCBY[c.loc].name)+' !','gm');}}
  else if(c.state==='live'){if(inLoc(c.loc,2)){c.att+=dtMin;if(c.att>=45){c.state='done';finishCourse(c);}}
-  if(S.time>=c.h+c.dur&&c.state==='live'){c.state='missed';say('Le cours de '+esc(NPCBY[c.prof].name)+' est terminé.','sys');}}
+  if(S.time>=c.h+c.dur&&c.state==='live'){c.state='missed';if(regionOf(player.x)==='vallee')say('Le cours de '+esc(NPCBY[c.prof].name)+' est terminé.','sys');}}
 }}
 async function finishCourse(c){gainXP(20);chron('Cours suivi : '+ELEM[c.el].n+' avec '+NPCBY[c.prof].name);
  const res=(aiUsed&&aiState==='on')?await callGM('course',c):fallbackGM('course',c);
